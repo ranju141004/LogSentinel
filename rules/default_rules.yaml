@@ -1,0 +1,113 @@
+# LogSentinel detection rules (Sigma-inspired, executed by engine/detector.py)
+# type: signature -> single event regex match (grouped per source for `cooldown_seconds`)
+# type: threshold -> N matching events per `group_by` inside a sliding `window_seconds`
+# type: sequence  -> `threshold` events matching `match`, then one matching `success_match`, inside `window_seconds`
+# `pattern` is a case-insensitive regex tested against `field` (raw value AND URL-decoded variants).
+version: 1
+suppression:               # false-positive suppression (known-good sources)
+  allowlist_ips: ["10.0.0.5"]        # internal authorised vulnerability scanner
+  allowlist_cidrs: ["127.0.0.0/8"]   # loopback health checks
+
+rules:
+  - rule_id: RULE-001
+    title: SSH / Logon Brute Force Burst
+    description: 5+ failed logins from the same source IP within 60 seconds.
+    severity: HIGH
+    mitre_tactic: Credential Access
+    mitre_technique: T1110.001
+    type: threshold
+    match: {event_type: auth_failure}
+    group_by: src_ip
+    threshold: 5
+    window_seconds: 60
+    field: message
+    pattern: '(failed|invalid|4625)'
+    analyst_triage_notes: >-
+      Check whether the source IP is a known jump host, VPN egress or NAT gateway before escalating.
+      Review targeted usernames (root/admin/service accounts = higher risk). Look for a later 'Accepted'
+      login from the same IP (see RULE-002). Block at the perimeter and enable fail2ban/lockout if confirmed.
+
+  - rule_id: RULE-002
+    title: Brute Force Followed by Successful Login (Credential Stuffing Compromise)
+    description: 3+ failed logins followed by a successful login from the same IP within 300 seconds.
+    severity: CRITICAL
+    mitre_tactic: Initial Access
+    mitre_technique: T1078
+    type: sequence
+    match: {event_type: auth_failure}
+    success_match: {event_type: auth_success}
+    group_by: src_ip
+    threshold: 3
+    window_seconds: 300
+    field: message
+    pattern: '(accepted|4624)'
+    analyst_triage_notes: >-
+      Treat the account as compromised until proven otherwise: force password reset, revoke SSH keys/sessions,
+      and review shell history and new processes after the success timestamp. Check for follow-on
+      privilege escalation (RULE-003) from the same account. Tuning: a user mistyping a password 3x then
+      succeeding from a corporate IP is benign - allowlist trusted egress ranges.
+
+  - rule_id: RULE-003
+    title: Suspicious Root / Sudo Privilege Escalation
+    description: sudo to root spawning an interactive shell, su, setuid changes or sensitive file access.
+    severity: HIGH
+    mitre_tactic: Privilege Escalation
+    mitre_technique: T1548.003
+    type: signature
+    match: {event_type: priv_escalation, target_user: root}
+    field: command
+    pattern: '((^|\s|/)(bash|sh|zsh|dash)(\s|$)|(^|\s|/)su(\s+-|\s*$)|chmod\s+[ugoa]*\+s|visudo|/etc/(shadow|sudoers)|nc\s+-e)'
+    cooldown_seconds: 300
+    analyst_triage_notes: >-
+      Confirm with the user whether the shell was expected. Interactive root shells from service accounts
+      or from sessions with TTY=unknown are high-risk. Correlate with recent logins (RULE-002) and capture
+      auditd/command history. Routine admin commands such as 'apt update' are not matched by design.
+
+  - rule_id: RULE-004
+    title: SQL Injection Attempt in HTTP URI
+    description: SQL injection payloads (UNION SELECT, ' OR 1=1, SLEEP(, etc.) in the request URI.
+    severity: HIGH
+    mitre_tactic: Initial Access
+    mitre_technique: T1190
+    type: signature
+    match: {event_type: http_request}
+    field: uri
+    pattern: '(union(\s|/\*.*?\*/)+(all\s+)?select|''\s*or\s*''?\d+''?\s*=\s*''?\d+|\bor\s+\d+\s*=\s*\d+|sleep\s*\(\s*\d+|benchmark\s*\(|information_schema|;\s*drop\s+table|xp_cmdshell)'
+    cooldown_seconds: 300
+    analyst_triage_notes: >-
+      Check HTTP status and response size: 200 with a large body suggests the injection may have worked.
+      Verify the endpoint uses parameterised queries, review WAF logs and DB audit logs for the same
+      timeframe. Pen-test traffic from approved ranges should be allowlisted.
+
+  - rule_id: RULE-005
+    title: Directory / Path Traversal Attempt
+    description: Traversal sequences or sensitive file targets (../, %2e%2e, /etc/passwd, win.ini) in the URI.
+    severity: MEDIUM
+    mitre_tactic: Discovery
+    mitre_technique: T1083
+    type: signature
+    match: {event_type: http_request}
+    field: uri
+    pattern: '(\.\./|\.\.\\|%2e%2e|/etc/passwd|/etc/shadow|win\.ini|boot\.ini)'
+    cooldown_seconds: 300
+    analyst_triage_notes: >-
+      A 200 response to /etc/passwd or win.ini style requests means file disclosure - escalate to CRITICAL.
+      Confirm that the web root is chrooted/normalised and that the framework decodes paths before validation.
+
+  - rule_id: RULE-006
+    title: High-Rate Web Enumeration / Vulnerability Scanner Burst
+    description: 15+ HTTP 404 responses from one IP within 60 seconds.
+    severity: MEDIUM
+    mitre_tactic: Reconnaissance
+    mitre_technique: T1595.002
+    type: threshold
+    match: {event_type: http_request, http_status: 404}
+    group_by: src_ip
+    threshold: 15
+    window_seconds: 60
+    field: uri
+    pattern: '.*'
+    analyst_triage_notes: >-
+      Identify the tool from the User-Agent (gobuster, nikto, sqlmap, dirb). Authorised internal scanners
+      belong in suppression.allowlist_ips. Broken-link crawlers (Googlebot) produce 404 bursts too - verify
+      via reverse DNS before blocking.

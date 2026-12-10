@@ -1,0 +1,43 @@
+Dec 10 09:00:00 web01 sshd[1201]: Accepted publickey for alice from 10.0.0.21 port 52144 ssh2: RSA SHA256:abc
+Dec 10 09:00:01 web01 sshd[1201]: pam_unix(sshd:session): session opened for user alice by (uid=0)
+Dec 10 09:00:30 web01 sshd[1700]: Accepted publickey for alice from 10.0.0.21 port 41000 ssh2: RSA SHA256:k0
+Dec 10 09:01:00 web01 sshd[1244]: Accepted password for bob from 10.0.0.22 port 49881 ssh2
+Dec 10 09:01:01 web01 sshd[1244]: pam_unix(sshd:session): session opened for user bob by (uid=0)
+Dec 10 09:01:35 web01 sshd[1701]: Accepted publickey for dave from 10.0.0.31 port 41001 ssh2: RSA SHA256:k1
+Dec 10 09:02:00 web01 sshd[1260]: Failed password for bob from 10.0.0.22 port 49902 ssh2
+Dec 10 09:02:08 web01 sshd[1260]: Accepted password for bob from 10.0.0.22 port 49902 ssh2
+Dec 10 09:03:20 web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/apt update
+Dec 10 09:03:30 web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/bin/systemctl restart nginx
+Dec 10 09:04:10 web01 sshd[1702]: Accepted publickey for carol from 10.0.0.30 port 41002 ssh2: RSA SHA256:k2
+Dec 10 09:05:00 web01 sshd[1301]: Accepted publickey for carol from 10.0.0.30 port 40111 ssh2: RSA SHA256:def
+Dec 10 09:05:50 web01 sshd[1703]: Accepted publickey for dave from 10.0.0.31 port 41003 ssh2: RSA SHA256:k3
+Dec 10 09:07:00 web01 CRON[1350]: pam_unix(cron:session): session opened for user root by (uid=0)
+Dec 10 09:08:00 web01 sshd[1704]: Accepted publickey for bob from 10.0.0.22 port 41004 ssh2: RSA SHA256:k4
+Dec 10 09:08:20 web01 CRON[1360]: pam_unix(cron:session): session closed for user root
+Dec 10 09:08:40 web01 sshd[1705]: Accepted publickey for alice from 10.0.0.21 port 41005 ssh2: RSA SHA256:k5
+Dec 10 09:10:00 web01 sshd[1400]: Failed password for root from 198.51.100.77 port 41000 ssh2
+Dec 10 09:10:02 web01 sshd[1401]: Failed password for invalid user admin from 198.51.100.77 port 41001 ssh2
+Dec 10 09:10:04 web01 sshd[1402]: Failed password for invalid user test from 198.51.100.77 port 41002 ssh2
+Dec 10 09:10:06 web01 sshd[1403]: Failed password for invalid user user from 198.51.100.77 port 41003 ssh2
+Dec 10 09:10:08 web01 sshd[1404]: Failed password for invalid user guest from 198.51.100.77 port 41004 ssh2
+Dec 10 09:10:10 web01 sshd[1405]: Failed password for invalid user pi from 198.51.100.77 port 41005 ssh2
+Dec 10 09:10:15 web01 sshd[1420]: Connection closed by authenticating user root 198.51.100.77 port 41007 [preauth]
+Dec 10 09:11:40 web01 sshd[1450]: Accepted publickey for alice from 10.0.0.21 port 52300 ssh2: RSA SHA256:abc
+Dec 10 09:12:40 web01 sshd[1706]: Accepted publickey for erin from 10.0.0.40 port 41006 ssh2: RSA SHA256:k6
+Dec 10 09:15:00 web01 sshd[1500]: Failed password for root from 203.0.113.50 port 50000 ssh2
+Dec 10 09:15:02 web01 sshd[1501]: Failed password for invalid user admin from 203.0.113.50 port 50001 ssh2
+Dec 10 09:15:04 web01 sshd[1502]: Failed password for invalid user oracle from 203.0.113.50 port 50002 ssh2
+Dec 10 09:15:06 web01 sshd[1503]: Failed password for invalid user ubuntu from 203.0.113.50 port 50003 ssh2
+Dec 10 09:15:08 web01 sshd[1504]: Failed password for svc_backup from 203.0.113.50 port 50004 ssh2
+Dec 10 09:15:10 web01 sshd[1505]: Failed password for invalid user postgres from 203.0.113.50 port 50005 ssh2
+Dec 10 09:15:12 web01 sshd[1506]: Failed password for invalid user deploy from 203.0.113.50 port 50006 ssh2
+Dec 10 09:15:18 web01 sshd[1520]: Accepted password for svc_backup from 203.0.113.50 port 50123 ssh2
+Dec 10 09:15:19 web01 sshd[1520]: pam_unix(sshd:session): session opened for user svc_backup by (uid=0)
+Dec 10 09:15:41 web01 sudo: svc_backup : TTY=unknown ; PWD=/tmp ; USER=root ; COMMAND=/bin/bash
+Dec 10 09:16:40 web01 sshd[1600]: Accepted publickey for bob from 10.0.0.22 port 49990 ssh2: RSA SHA256:ghi
+Dec 10 09:17:30 web01 sshd[1707]: Accepted publickey for dave from 10.0.0.31 port 41007 ssh2: RSA SHA256:k7
+Dec 10 09:18:20 web01 sudo:    bob : TTY=pts/1 ; PWD=/home/bob ; USER=root ; COMMAND=/usr/bin/journalctl -u sshd
+Dec 10 09:19:10 web01 sshd[1708]: Accepted publickey for erin from 10.0.0.40 port 41008 ssh2: RSA SHA256:k8
+Dec 10 09:20:00 web01 sshd[1650]: Failed password for carol from 10.0.0.30 port 40222 ssh2
+Dec 10 09:20:10 web01 sshd[1650]: Accepted password for carol from 10.0.0.30 port 40222 ssh2
+Dec 10 09:21:40 web01 sshd[1700]: Received disconnect from 10.0.0.21 port 52300:11: disconnected by user
